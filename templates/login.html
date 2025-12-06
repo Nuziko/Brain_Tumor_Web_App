@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Login</title>
+
+    <link rel="stylesheet" href="/static/css/login.css?v={{version}}">
+    <link rel="stylesheet" href="/static/css/notifications.css?v={{version}}">
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+
+</head>
+
+<body>
+    <div class="notification" id="notification"></div>
+    <div class="wrapper">
+
+        <div class="card" role="main">
+
+            <h1>Sign in</h1>
+            <p class="lead">Enter your phone number and password to continue.</p>
+
+            <form id="loginForm">
+                <div class="form-field">
+                    <label for="phone">Phone number</label>
+                    <input id="phone" name="phone" type="text" inputmode="tel" placeholder="e.g. +213550123456"
+                        autocomplete="tel" />
+                </div>
+
+                <div class="form-field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" placeholder="...."
+                        autocomplete="current-password" ] />
+                </div>
+
+                <div class="row">
+                    <div class="note">Don't have an account? <span>Ask your admin.</span> </div>
+                    <button class="btn" id="submitBtn" type="submit">Sign in</button>
+                </div>
+
+
+            </form>
+
+        </div>
+    </div>
+
+    <script src="/static/js/notification.js?v={{version}}"></script>
+    <script src="/static/js/login.js?v={{version}}"></script>
+
+
+
+</body>
+
+</html>

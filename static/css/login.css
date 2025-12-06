@@ -1,0 +1,113 @@
+:root {
+    --bg: #a2eadbde;
+    --card: #ffffff;
+    --accent: #2b6cb0;
+    --muted: #6b7280;
+    --primary: #009578;
+    --secondary: #60ebcf;
+}
+
+html,
+body {
+    height: 100%;
+    margin: 0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    background: var(--bg)
+}
+
+.wrapper {
+    min-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background-color: var(--bg);
+    /* background: linear-gradient(180deg, var(--card), var(--primary)); */
+}
+
+.card {
+    width: 100%;
+    max-width: 420px;
+    background-color: var(--card);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, .06);
+    border-radius: 10px;
+    border: 2px solid var(--primary);
+    padding: 28px;
+
+}
+
+h1 {
+    margin: 0 0 12px;
+    font-size: 20px;
+
+    text-align: center;
+    color: var(--primary)
+}
+
+p.lead {
+    margin: 0 0 18px;
+    color: var(--muted);
+    font-size: 15px
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+label {
+    font-size: 15px;
+    color: #111827;
+    font-weight: bold;
+}
+
+input[type="text"],
+input[type="password"] {
+
+    padding: 10px 12px;
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    font-size: 14px;
+    outline-color: var(--primary);
+    font-weight: 700;
+}
+
+.row {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 6px
+}
+
+.btn {
+    background: var(--primary);
+    color: white;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer
+}
+
+.btn:disabled {
+    opacity: .6;
+    cursor: default
+}
+
+.note {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px
+}
+
+.note span {
+    color: var(--primary);
+
+}

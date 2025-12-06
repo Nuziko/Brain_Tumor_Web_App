@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - UStay</title>
+
+  <link rel="stylesheet" href="/static/css/admin.css?v={{version}}">
+  <link rel="stylesheet" href="/static/css/notifications.css?v={{version}}">
+  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+</head>
+
+<body>
+
+  <div class="sidebar">
+    <h2>UStay Admin</h2>
+    <div class="tab-links">
+      <a href="#" class="tab-link active" data-tab="dashboard">Dashboard</a>
+      <a href="#" class="tab-link" data-tab="users">Users</a>
+      <a href="#" class="tab-link" data-tab="doctors">Doctors</a>
+      <a href="#" class="tab-link" data-tab="patients">Patients</a>
+      <a href="#" class="tab-link" data-tab="associations">Association</a>
+      <a href="#" class="tab-link" data-tab="profile">Profile</a>
+    </div>
+
+    <div class="sidebar-spacer"></div>
+
+
+    <button class="logout-btn" onclick="logout()">
+      Logout
+    </button>
+  </div>
+
+  <div class="main-content">
+    <div id="notification" class="notification"></div>
+
+    <!-- Dashboard -->
+    <div class="tab-content" id="dashboard-tab">
+      <div class="dashboard-cards">
+        <div class="card">
+          <h3>Total Users</h3>
+          <p id="total-users">-</p>
+        </div>
+        <div class="card">
+          <h3>Total Patients</h3>
+          <p id="total-patients">-</p>
+        </div>
+        <div class="card">
+          <h3>Total Doctors</h3>
+          <p id="total-doctors">-</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Users Tap -->
+    <div class="tab-content" id="users-tab" style="display:none;">
+      <div class="header">
+        <h2>Users</h2>
+        <button class="btn-add" onclick="openModal('add-admin-modal')">Add Admin</button>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Phone</th>
+              <th>Role</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="users-table">
+
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <!-- Patients Tab -->
+    <div class="tab-content" id="patients-tab" style="display:none;">
+      <div class="header">
+        <h2>Patients</h2>
+        <button class="btn-add" onclick="openModal('add-patient-modal')">Add Patient</button>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Gender</th>
+              <th>Age</th>
+              <th>Antecedents</th>
+              <th>Tumor Status</th>
+              <th>Hospitalisation</th>
+              <th>Final State</th>
+
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="patients-table">
+
+
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <!-- Association tab -->
+    <div class="tab-content" id="associations-tab" style="display:none;">
+      <div class="header">
+        <h2>Patients </h2>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Gender</th>
+              <th>Age</th>
+              <th>Antecedents</th>
+              <th>Tumor Status</th>
+              <th>Hospitalisation</th>
+              <th>Final State</th>
+              <th>Doctor</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="patients-no-asso-table">
+
+
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <!-- Doctors Tab -->
+    <div class="tab-content" id="doctors-tab" style="display:none;">
+      <div class="header">
+
+        <h2>Doctors</h2>
+        <button class="btn-add" onclick="openModal('add-doctor-modal')">Add Doctor</button>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+
+              <th>Name</th>
+              <th>Specialty</th>
+              <th>Year of Eperiance</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="doctors-table">
+
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <!-- profile Tab -->
+    <div class="tab-content" id="profile-tab" style="display:none;">
+      <div class="header">
+        <h2>Profile</h2>
+      </div>
+
+      <div class="profile-info" style="margin-bottom: 20px;">
+        <p><strong>Phone Number:</strong> <span id="user-phone"> - </span></p>
+        <p><strong>Role:</strong> <span id="user-role"> - </span></p>
+      </div>
+
+      <button class="btn-update" id="change-password-btn" onclick="openModal('change-password-modal')">Change
+        Password</button>
+    </div>
+
+    <!-- add admin -->
+    <div class="modal" id="add-admin-modal">
+      <div class="modal-content">
+        <span class="close-modal" onclick="closeModal('add-admin-modal')">&times;</span>
+        <h3>Add Admin</h3>
+        <label for="admin-phone">Phone Number</label>
+        <input type="tel" id="admin-phone" placeholder="+213xxxxxxxxx">
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:15px;">
+          <button class="btn-add" id="submit-admin-btn" onclick="submitAdmin()">
+            <span id="admin-submit-text">Submit</span>
+            <span id="admin-submit-spinner" class="spinner" style="display:none;"></span>
+          </button>
+          <button class="btn-delete" onclick="closeModal('add-admin-modal')">Cancel</button>
+        </div>
+      </div>
+    </div>
+    <!-- add Patient  -->
+    <div class="modal" id="add-patient-modal">
+      <div class="modal-content">
+        <span class="close-modal" onclick="closeModal('add-patient-modal')">&times;</span>
+        <h3>Add Patient</h3>
+
+        <label for="patient-name">Name</label>
+        <input type="text" id="patient-name" placeholder="Patient Name">
+
+        <label for="patient-surname">Surname</label>
+        <input type="text" id="patient-surname" placeholder="Patient Surname">
+
+        <label for="patient-age">Age</label>
+        <input type="number" id="patient-age" placeholder="Age" min="0">
+
+        <label for="patient-gender">Gender</label>
+        <select id="patient-gender">
+          <option value="">Select Gender</option>
+          <option value="M">Male</option>
+          <option value="F">Female</option>
+        </select>
+
+        <label for="patient-antecedents">Antecedents</label>
+        <select id="patient-antecedents">
+          <option value="">Select Antecedents</option>
+          <option value="0">0</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+        </select>
+
+        <label for="patient-phone">Phone Number</label>
+        <input type="tel" id="patient-phone" placeholder="+213xxxxxxxxx">
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:15px;">
+          <button class="btn-add" id="submit-patient-btn" onclick="submitPatient()">
+            <span id="patient-submit-text">Submit</span>
+            <span id="patient-submit-spinner" class="spinner" style="display:none;"></span>
+          </button>
+          <button class="btn-delete" onclick="closeModal('add-patient-modal')">Cancel</button>
+        </div>
+      </div>
+    </div>
+    <!-- update patient -->
+    <div class="modal" id="update-patient-modal">
+      <div class="modal-content">
+        <span class="close-modal" onclick="closeModal('update-patient-modal')">&times;</span>
+        <h3>update Patient</h3>
+
+        <label for="update-patient-name">Name</label>
+        <input type="text" id="update-patient-name" placeholder="Patient Name">
+        <input type="hidden" id="patient-id">
+        <label for="update-patient-surname">Surname</label>
+        <input type="text" id="update-patient-surname" placeholder="Patient Surname">
+
+        <label for="update-patient-age">Age</label>
+        <input type="number" id="update-patient-age" placeholder="Age" min="0">
+
+        <label for="update-patient-gender">Gender</label>
+        <select id="update-patient-gender">
+          <option value="">Select Gender</option>
+          <option value="M">Male</option>
+          <option value="F">Female</option>
+        </select>
+
+        <label for="update-patient-antecedents">Antecedents</label>
+        <select id="update-patient-antecedents">
+          <option value="">Select Antecedents</option>
+          <option value="0">0</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+        </select>
+
+
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:15px;">
+          <button class="btn-add" id="submit-patient-btn-update" onclick="update_patient()">
+            <span id="patient-submit-text-update">Submit</span>
+            <span id="patient-submit-spinner-update" class="spinner" style="display:none;"></span>
+          </button>
+          <button class="btn-delete" onclick="closeModal('update-patient-modal')">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- add doctor model -->
+    <div class="modal" id="add-doctor-modal">
+      <div class="modal-content">
+        <span class="close-modal" onclick="closeModal('add-doctor-modal')">&times;</span>
+        <h3>Add Doctor</h3>
+
+        <label for="doctor-name">Name</label>
+        <input type="text" id="doctor-name" placeholder="e.g : John Doe ...">
+
+        <label for="doctor-speciality">Specialty</label>
+        <input type="text" id="doctor-speciality" placeholder="... ">
+
+        <label for="doctor-year-of-exp">Year of experiance</label>
+        <input type="number" id="doctor-year-of-exp" placeholder="..." min="0">
+
+        <label for="doctor-phone">Phone Number</label>
+        <input type="tel" id="doctor-phone" placeholder="+213xxxxxxxxx">
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:15px;">
+          <button class="btn-add" id="submit-doctor-btn" onclick="submitDoctor()">
+            <span id="doctor-submit-text">Submit</span>
+            <span id="doctor-submit-spinner" class="spinner" style="display:none;"></span>
+          </button>
+          <button class="btn-delete" onclick="closeModal('add-doctor-modal')">Cancel</button>
+        </div>
+      </div>
+    </div>
+    <!-- update doctor  -->
+    <div class="modal" id="update-doctor-modal">
+      <div class="modal-content">
+        <span class="close-modal" onclick="closeModal('update-doctor-modal')">&times;</span>
+        <h3>Update Doctor</h3>
+
+        <label for="doctor-name-update">Name</label>
+        <input type="text" id="doctor-name-update" placeholder="e.g : John Doe ...">
+        <input type="hidden" id="doctor-id">
+
+        <label for="doctor-speciality-update">Specialty</label>
+        <input type="text" id="doctor-speciality-update" placeholder="... ">
+
+        <label for="doctor-year-of-exp-update">Year of experiance</label>
+        <input type="number" id="doctor-year-of-exp-update" placeholder="..." min="0">
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:15px;">
+          <button class="btn-add" id="submit-doctor-btn-update" onclick="update_doctor()">
+            <span id="doctor-submit-text-update">Submit</span>
+            <span id="doctor-submit-spinner-update" class="spinner" style="display:none;"></span>
+          </button>
+          <button class="btn-delete" onclick="closeModal('update-doctor-modal')">Cancel</button>
+        </div>
+      </div>
+    </div>
+    <!-- associate-model -->
+    <div class="modal" id="associate-modal">
+      <div class="modal-content">
+        <span class="close-modal" onclick="closeModal('associate-modal')">&times;</span>
+        <h3>Associate patient with doctor</h3>
+        <input type="hidden" id="patient-to-associate" />
+        <label for="doctors-list">doctor</label>
+        <select id="doctors-list">
+        </select>
+
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:15px;">
+          <button class="btn-add" id="submit-associate-btn" onclick="associate()">
+            <span id="associate-submit-text">Submit</span>
+            <span id="associate-submit-spinner" class="spinner" style="display:none;"></span>
+          </button>
+          <button class="btn-delete" onclick="closeModal('associate-modal')">Cancel</button>
+        </div>
+      </div>
+    </div>
+    <!-- comfirm model -->
+    <div class="modal" id="delete-confirm-modal">
+      <div class="modal-content delete-modal">
+        <h3 class="modal-title">Confirm Delete</h3>
+        <p id="delete-message">Are you sure?</p>
+        <input type="hidden" id="delete-id" />
+        <div class="delete-actions">
+          <button class="btn-confirm" id="confirm-delete-btn">
+            <span id="delete-text">Yes, Delete</span>
+            <span id="delete-spinner" class="spinner" style="display:none;"></span>
+          </button>
+          <button class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="change-password-modal">
+      <div class="modal-content">
+        <span class="close-modal" id="close-password-modal" onclick="closeModal('change-password-modal')">&times;</span>
+        <h3>Change Password</h3>
+        <label for="new-password">New Password</label>
+        <input type="password" id="new-password" placeholder="Enter new password">
+
+        <label for="confirm-password">Confirm New Password</label>
+        <input type="password" id="confirm-password" placeholder="Confirm new password">
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:15px;">
+          <button class="btn-add" id="submit-changepwd-btn" onclick="change_password()">
+            <span id="changepwd-submit-text">Submit</span>
+            <span id="changepwd-submit-spinner" class="spinner" style="display:none;"></span>
+          </button>
+          <button class="btn-delete" onclick="closeModal('change-password-modal')">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+  <script src="/static/js/notification.js?v={{version}}"></script>
+  <script src="/static/js/common.js?v={{version}}"></script>
+  <script src="/static/js/admin.js?v={{version}}"></script>
+</body>
+
+</html>
