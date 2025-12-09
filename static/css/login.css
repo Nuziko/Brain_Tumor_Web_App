@@ -1,10 +1,14 @@
 :root {
-    --bg: #a2eadbde;
-    --card: #ffffff;
-    --accent: #2b6cb0;
-    --muted: #6b7280;
-    --primary: #009578;
-    --secondary: #60ebcf;
+    --bg: #0b1220;
+    --panel: #0f1724;
+    --muted: #94a3b8;
+    --accent: linear-gradient(90deg, #6a82fb, #4a69bd);
+    --accent-solid: #4a69bd;
+    --success: #16a34a;
+    --danger: #ef4444;
+    --glass: rgba(255, 255, 255, 0.03);
+    --radius: 12px;
+    --shadow: 0 10px 30px rgba(2, 6, 23, 0.6);
 }
 
 html,
@@ -22,7 +26,7 @@ body {
     justify-content: center;
     padding: 24px;
     background-color: var(--bg);
-    /* background: linear-gradient(180deg, var(--card), var(--primary)); */
+
 }
 
 .card {
@@ -31,17 +35,31 @@ body {
     background-color: var(--card);
     box-shadow: 0 6px 18px rgba(15, 23, 42, .06);
     border-radius: 10px;
-    border: 2px solid var(--primary);
+    border: 2px solid var(--muted);
     padding: 28px;
+    animation: fadein 0.4s linear;
 
 }
+
+@keyframes fadein {
+    0% {
+        transform: translatey(-100px);
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 1;
+        transform: translatey(0);
+    }
+}
+
 
 h1 {
     margin: 0 0 12px;
     font-size: 20px;
 
     text-align: center;
-    color: var(--primary)
+    color: #fff
 }
 
 p.lead {
@@ -63,20 +81,23 @@ form {
 }
 
 label {
-    font-size: 15px;
-    color: #111827;
-    font-weight: bold;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 6px;
 }
 
 input[type="text"],
 input[type="password"] {
 
-    padding: 10px 12px;
-    border: 1px solid var(--primary);
+    width: 100%;
+    padding: 10px;
     border-radius: 8px;
-    font-size: 14px;
-    outline-color: var(--primary);
-    font-weight: 700;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    background: var(--panel);
+    color: #fff;
+    margin-bottom: 6px;
 }
 
 .row {
@@ -88,12 +109,13 @@ input[type="password"] {
 }
 
 .btn {
-    background: var(--primary);
-    color: white;
+
     padding: 10px 14px;
     border-radius: 8px;
     border: none;
-    cursor: pointer
+    cursor: pointer;
+    background: linear-gradient(90deg, #34d399, #10b981);
+    color: #04201a
 }
 
 .btn:disabled {
@@ -110,4 +132,20 @@ input[type="password"] {
 .note span {
     color: var(--primary);
 
+}
+
+.spinner {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.08);
+    border-top-color: #fff;
+    animation: spin .8s linear infinite;
+    display: inline-block
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg)
+    }
 }

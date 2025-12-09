@@ -66,18 +66,6 @@ async function fill_dashboard() {
 }
 fill_dashboard();
 
-function openModal(id) {
-	document.getElementById(id).style.display = "flex";
-}
-function closeModal(id) {
-	const modal = document.getElementById(id);
-	modal.children.item(0).classList.add("fade-out");
-	setTimeout(() => {
-		modal.style.display = "none";
-		modal.children.item(0).classList.remove("fade-out");
-	}, 400);
-}
-
 function add_doctor_to_table(doctor) {
 	const tr = document.createElement("tr");
 	tr.id = doctor.id;
@@ -221,11 +209,11 @@ function add_user_to_table(user) {
 					}'>${user.role}<span>
 								
 						</td>
-		${
+		<td>${
 			user.role === "admin"
-				? `<td><button class="btn-delete" onclick="openDeleteModal('Are you sure you want to delete this admin?','${user.id}','admin')">Delete</button></td>	`
+				? `<button class="btn-delete" onclick="openDeleteModal('Are you sure you want to delete this admin?','${user.id}','admin')">Delete</button>	`
 				: "-"
-		}
+		}</td>
 					`;
 	user_table.appendChild(tr);
 }
