@@ -197,6 +197,10 @@ function fill_table_radio_image(rd_image) {
         <th>Type</th>
       <td>${rd_image.type}</td>
     </tr>
+	<tr>
+        <th>Image</th>
+      <td><a href=${rd_image.image} target='_blank'>view</a></td>
+    </tr>
 	`;
 	} else {
 		rd_info_table.innerHTML = `<tr><th> No Radio images added. </th></tr > `;

@@ -1,17 +1,24 @@
 const form = document.getElementById("loginForm");
-const submitBtn = document.getElementById("submitBtn");
 
 form.addEventListener("submit", async (e) => {
 	e.preventDefault();
 
-	submitBtn.disabled = true;
+	const submitBtn = document.getElementById("submitBtn");
+	const text = document.getElementById("btn-text");
+	const spinner = document.getElementById("spinner");
 
 	const phone = document.getElementById("phone").value.trim();
 	const password = document.getElementById("password").value;
 
+	submitBtn.disabled = true;
+	text.style.display = "none";
+	spinner.style.display = "block";
+
 	if (!phone || !password) {
 		showNotification("Fill all fields");
 		submitBtn.disabled = false;
+		text.style.display = "block";
+		spinner.style.display = "none";
 		return;
 	}
 
@@ -28,6 +35,8 @@ form.addEventListener("submit", async (e) => {
 			localStorage.setItem("token", data.access_token);
 			localStorage.setItem("role", data.role);
 			submitBtn.disabled = false;
+			text.style.display = "block";
+			spinner.style.display = "none";
 			const role = data.role;
 
 			if (role === "admin") window.location.href = "/admin";
@@ -39,8 +48,12 @@ form.addEventListener("submit", async (e) => {
 			showNotification(data.detail, false);
 		}
 		submitBtn.disabled = false;
+		text.style.display = "block";
+		spinner.style.display = "none";
 	} catch (err) {
 		showNotification("Network error", false);
 		submitBtn.disabled = false;
+		text.style.display = "block";
+		spinner.style.display = "none";
 	}
 });
