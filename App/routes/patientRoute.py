@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException,status
+from fastapi import APIRouter, HTTPException,status,UploadFile,File,Form
 from ..services.PatientServices import PatientServices
 from ..services.DoctorServices import DoctorServices
 from ..services.UserServices import UserServices
@@ -14,6 +14,8 @@ from typing import List ,Optional
 from uuid import UUID
 from ..dependancies.common import db_dependency
 from ..models.UserModel import User
+from ..cloudinary_config import cloudinary
+from cloudinary.uploader import upload
 
 router = APIRouter()
 user_services=UserServices()
@@ -117,7 +119,7 @@ async def add_specific_symp(patient_id:UUID,data:SpecificSymptomsBase,session:db
     return ss
 
 @router.post("/{patient_id}/add-radioimage-symptoms",response_model=RadioImageOut,dependencies=[])
-async def add_radio_image(patient_id:UUID,data:RadioImageBase,session:db_dependency,current_user:User=only_doctors):
+async def add_radio_image(patient_id:UUID,session:db_dependency,img_type:int=Form(...),image:UploadFile=File(...),current_user:User=only_doctors):
     patient = await patient_services.get(patient_id,session)
     if not patient :
         raise HTTPException(detail='Patient is not found.',status_code=status.HTTP_404_NOT_FOUND)
@@ -126,7 +128,22 @@ async def add_radio_image(patient_id:UUID,data:RadioImageBase,session:db_depende
         raise HTTPException(
             detail='Not allow to modify patient information',status_code=403
         )
-    rd= await patient_services.add_radio_image(RadioImageCreate(**data.model_dump(),patient_id=patient.id),session)
+    if image.content_type not in ["image/jpeg", "image/png", "image/jpg"]:
+        raise HTTPException(status_code=400, detail="Invalid image type . accept only [jpeg ,png ,jpg] ")
+
+    
+    file_bytes = await image.read()
+
+    result = upload(
+        file_bytes,
+        folder="ustay",
+        resource_type="image"
+    )
+    rd= await patient_services.add_radio_image(RadioImageCreate(type=img_type,
+                                                                patient_id=patient.id,
+                                                                image=result["secure_url"],
+                                                                image_public_id=result["public_id"]),
+                                                session)
     await session.commit()
     return rd
 
