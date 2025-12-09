@@ -7,7 +7,9 @@ from ..schemas.common import LatestSymptoms
 from ..schemas.PatientSchemas import PatientUpdateStatus
 from ..models.PatientModel import Patient
 from ..schemas.types import Binary,Seizures,FinalStateEnum,Four_Classes
-
+from ..schemas.GeneralSymptomsSchemas import GeneralSymptomsBase
+from ..schemas.SpecificSymptomsSchemas import SpecificSymptomsBase
+import requests
 
 class DoctorServices:
     
@@ -199,6 +201,30 @@ class DoctorServices:
             "rule_description": "No predefined clinical rule matched the patient symptoms.",
             "result": None
         }
+        
+    def check_with_ai(self,patient: Patient, latest_symptoms: LatestSymptoms):
+        
+        input_data = {'age': patient.age, 'gender': patient.gender, 'antecedents': patient.antecedents}
+        if latest_symptoms.general_symptoms:
+            input_data.update(GeneralSymptomsBase(**latest_symptoms.general_symptoms.model_dump()))
+        if latest_symptoms.specific_symtoms:
+            input_data.update(SpecificSymptomsBase(**latest_symptoms.specific_symtoms.model_dump()))
+
+        
+        
+        ai_result = []
+
+        
+        try:
+            ml_pred = requests.post('https://brain-tumor-server-prediction.onrender.com/predict/ml', json=input_data)
+            if ml_pred.status_code == 200:
+                ai_result.append( ml_pred.json())
+
+        except Exception as e:
+            pass
+
+        return ai_result
+
 
 
 
