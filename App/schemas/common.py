@@ -23,6 +23,17 @@ class LatestSymptoms(BaseModel):
     specific_symtoms:SpecificSymptomsOut |None
     radio_image:RadioImageOut |None
     
+class AIPrediction(BaseModel):
+    model_name:str
+    params:dict
+    accuracy:float
+    prediction:str
+    
+    
+
+
+class CkeckResult(BaseModel):
+    aipchecks:List[AIPrediction|None]
 
 class AllSymptoms(BaseModel):
     general_symptoms:List[GeneralSymptomsOut]
