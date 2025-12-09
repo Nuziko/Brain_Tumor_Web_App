@@ -151,6 +151,7 @@ function add_radio_image_to_table(rd, inTheTop = false) {
 	tr.id = rd.id;
 	tr.innerHTML = `
 	<td>${rd.type}</td>
+	<td><a href=${rd.image} target='_blanck'>view</a></td>
     <td>${rd.created_at.split("T")[0]}</td>
 	<td>
 	<button class='btn-update' onclick="openUpdateRDModal('${
@@ -332,11 +333,14 @@ async function add_specific_symtoms() {
 
 async function add_radio_image_symtoms() {
 	const type = document.getElementById("rd-type-add").value;
-
-	if (!type) {
+	const imageFile = document.getElementById("rd-image-upload").files[0];
+	if (!type || !imageFile) {
 		showNotification("Please fill all fields!");
 		return;
 	}
+	const formdata = new FormData();
+	formdata.append("img_type", type);
+	formdata.append("image", imageFile);
 	const btn = document.getElementById("submit-rd-btn");
 	const text = document.getElementById("rd-submit-text");
 	const spinner = document.getElementById("rd-submit-spinner");
@@ -347,10 +351,9 @@ async function add_radio_image_symtoms() {
 	await _call(
 		`/patient/${id}/add-radioimage-symptoms`,
 		"POST",
-		{
-			type,
-		},
+		formdata,
 		(data) => {
+			console.log(data);
 			showNotification("Radio Image Type is added Successfelly!", true);
 			add_radio_image_to_table(data, true);
 			btn.disabled = false;
@@ -614,4 +617,16 @@ async function check() {
 			document.getElementById("loader").style.display = "none";
 		}
 	);
+}
+function previewRdImage(event) {
+	const file = event.target.files[0];
+	const preview = document.getElementById("rd-image-preview");
+
+	if (file) {
+		preview.src = URL.createObjectURL(file);
+		preview.style.display = "block";
+	} else {
+		preview.style.display = "none";
+		preview.src = "";
+	}
 }
