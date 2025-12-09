@@ -3,7 +3,7 @@ from ..services.PatientServices import PatientServices
 from ..services.DoctorServices import DoctorServices
 from ..services.UserServices import UserServices
 from ..schemas.UserSchemas import UserCreate
-from ..schemas.PatientSchemas import PatientCreate,PatientOut,PatientUpdate
+from ..schemas.PatientSchemas import PatientCreate,PatientOut,PatientUpdate,PatientUpdateStatus
 from ..schemas.GeneralSymptomsSchemas import GeneralSymptomsBase,GeneralSymptomsCreate,GeneralSymptomsOut,GeneralSymptomsUpdate
 from ..schemas.SpecificSymptomsSchemas import SpecificSymptomsCreate,SpecificSymptomsBase,SpecificSymptomsOut,SpecificSymptomsUpdate
 from ..schemas.RadioImageSchemas import RadioImageCreate,RadioImageBase,RadioImageOut
@@ -161,6 +161,20 @@ async def associate(patient_id:UUID,doctor_id:UUID,session:db_dependency):
     await session.refresh(patient)
     return patient
 
+@router.put('/{id}/update-state',response_model=PatientOut,dependencies=[])
+async def update_status(id:UUID,new_state:PatientUpdateStatus,session:db_dependency,current_user:User=only_doctors):
+    patient = await patient_services.get(id,session)
+    if not patient :
+        raise HTTPException(detail='Patient is not Found',status_code=404)
+    doctor = await doctor_services.get_by_user_id(current_user.id,session)
+    if patient.doctor_id !=doctor.id:
+        raise HTTPException(
+            detail='Not allow to modify patient information',status_code=403
+        )
+    patient = patient_services.update_state(patient ,new_state,session)
+    await session.commit()
+    return patient
+
 @router.put("/{id}",response_model=PatientOut,dependencies=[only_admins])
 async def update(id:UUID,data:PatientUpdate,session:db_dependency):
     patient = await patient_services.get(id,session)
@@ -169,6 +183,7 @@ async def update(id:UUID,data:PatientUpdate,session:db_dependency):
     patient = patient_services.update(patient ,data,session)
     await session.commit()
     return patient 
+
 
 @router.put("/general-symptoms/{id}",response_model=GeneralSymptomsOut)
 async def update(id:UUID,data:GeneralSymptomsUpdate,session:db_dependency):
