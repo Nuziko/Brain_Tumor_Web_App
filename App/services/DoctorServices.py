@@ -222,6 +222,22 @@ class DoctorServices:
 
         except Exception as e:
             pass
+        
+        try:   
+            
+            resp = requests.get(latest_symptoms.radio_image.image)
+            if resp.status_code == 200:
+                
+                files = {'image': ('image.jpg', resp.content, resp.headers.get('Content-Type', 'image/jpeg'))}
+                
+                cnn_pred = requests.post('https://brain-tumor-server-prediction.onrender.com/predict/cnn', files=files)
+                if cnn_pred.status_code == 200:
+                    ai_result.append( cnn_pred.json())
+                    
+                
+            
+        except Exception as e:
+            pass
 
         return ai_result
 
