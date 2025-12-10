@@ -20,6 +20,7 @@ async def init_db():
         from App.models.GeneralSymptomsModel import GeneralSymptoms
         from App.models.RadioImageModel import RadioImage
         from App.models.SpecificSymptomsModel import SpecificSymptoms
+        from App.models.RuleModel import Rule
         await conn.run_sync(SQLModel.metadata.create_all)
 
 
