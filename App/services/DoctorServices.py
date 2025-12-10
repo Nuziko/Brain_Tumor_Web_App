@@ -2,11 +2,13 @@ from sqlmodel import select
 from sqlalchemy.orm import selectinload
 from ..db.db import AsyncSession
 from ..models.DoctorModel import Doctor
+from ..models.RuleModel import Rule
 from ..schemas.DoctorSchemas import DoctorCreate,DoctorUpdate
 from ..schemas.common import LatestSymptoms
 from ..schemas.PatientSchemas import PatientUpdateStatus
 from ..models.PatientModel import Patient
 from ..schemas.types import Binary,Seizures,FinalStateEnum,Four_Classes
+from ..schemas.RulesSchemas import Rule as RuleSchamas
 from ..schemas.GeneralSymptomsSchemas import GeneralSymptomsBase
 from ..schemas.SpecificSymptomsSchemas import SpecificSymptomsBase
 import requests
@@ -42,6 +44,17 @@ class DoctorServices:
         statement = select(Doctor).where(Doctor.user_id == user_id)
         doctor = (await session.exec(statement)).first()
         return doctor
+
+     async def get_rule(self,rule_id:int,session:AsyncSession):
+        statement = select(Rule).where(Rule.rule_id == rule_id)
+        rule = (await session.exec(statement)).first()
+        return rule 
+    
+    async def add_rule(self,rule_data:RuleSchamas,session:AsyncSession):
+        rule=Rule(**rule_data.model_dump())
+        session.add(rule)
+        await session.commit()
+        return rule 
     
     async def detete(self,doctor:Doctor,session:AsyncSession):
         result = await session.exec(select(Patient).where(Patient.doctor_id == doctor.id))

@@ -2,14 +2,17 @@ from fastapi import APIRouter, HTTPException,status
 from App.models.DoctorModel import Doctor
 from ..models.UserModel import User
 from ..services.DoctorServices import DoctorServices
+from ..models.RuleModel import Rule
 from ..services.UserServices import UserServices
 from ..services.PatientServices import PatientServices
 from ..schemas.UserSchemas import UserCreate
 from ..schemas.DoctorSchemas import DoctorCreate,DoctorUpdate,DoctorOut
 from ..schemas.common import NewDoctor,Message,CkeckResult
+from ..schemas.RulesSchemas import RuleOut , Rule as RuleSchemas
 from ..schemas.types import Role
 from ..schemas.PatientSchemas import PatientOut
 from uuid import UUID
+from sqlmodel import select
 from ..dependancies.common import db_dependency
 from typing import Optional,List
 from ..dependancies.auth import only_admins,only_doctors
@@ -53,6 +56,19 @@ async def get_patients_for_doctor(session:db_dependency,user:User=only_doctors):
         raise HTTPException(detail='Doctor is not found.',status_code=status.HTTP_404_NOT_FOUND)
     patients = await patient_services.get_all_for_doctor(doctor.id,session)
     return patients
+
+@router.get('/rules',response_model=List[RuleOut])
+async def getRules(session:db_dependency):
+    statement = select(Rule)
+    result = await session.exec(statement)
+    return result.all()
+
+@router.get('/rules/{rule_id}',response_model=RuleOut)
+async def getSingleRule(rule_id:int,session:db_dependency):
+    rule = await doctor_services.get_rule(rule_id,session)
+    if not rule :
+        raise HTTPException(status_code=404,detail='Rule is not found!.')
+    return rule
 
 @router.get("/{id}",response_model=DoctorOut)
 async def get_doctor(id:UUID,session:db_dependency):
