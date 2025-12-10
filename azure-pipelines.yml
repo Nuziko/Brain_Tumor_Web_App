@@ -1,0 +1,69 @@
+trigger:
+- main
+
+resources:
+- repo: self
+
+
+
+stages:
+- stage: Test
+  displayName: Run Tests
+  jobs:
+  - job: pytest
+    displayName: Run pytest + Reports
+    pool:
+      vmImage: ubuntu-latest
+
+    steps:
+    - task: UsePythonVersion@0
+      inputs:
+        versionSpec: '3.12'
+        addToPath: true
+
+    - script: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pytest-html coverage
+      displayName: Install dependencies
+
+
+    - script: |
+        mkdir -p test-results
+        pytest \
+          --maxfail=1 \
+          --disable-warnings \
+          --junitxml=test-results/pytest-results.xml \
+          --html=test-results/pytest-report.html \
+          --self-contained-html
+      displayName: Run pytest (XML + HTML report)
+
+
+    - script: |
+        coverage run -m pytest
+        coverage html -d coverage_html
+      displayName: Generate coverage HTML
+
+
+    - task: PublishTestResults@2
+      inputs:
+        testResultsFiles: 'test-results/pytest-results.xml'
+        testRunTitle: 'Pytest Results'
+        testResultsFormat: 'JUnit'
+      displayName: Publish JUnit Results
+
+
+    - task: PublishPipelineArtifact@1
+      inputs:
+        targetPath: 'test-results'
+        artifact: 'pytest-report'
+        publishLocation: 'pipeline'
+      displayName: Upload HTML pytest report
+
+
+    - task: PublishPipelineArtifact@1
+      inputs:
+        targetPath: 'coverage_html'
+        artifact: 'coverage-report'
+        publishLocation: 'pipeline'
+      displayName: Upload coverage HTML report
