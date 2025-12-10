@@ -40,12 +40,6 @@ stages:
       continueOnError: true
 
 
-    - script: |
-        coverage run -m pytest
-        coverage html -d coverage_html
-      displayName: Generate coverage HTML
-      continueOnError: true
-
 
     - task: PublishTestResults@2
       inputs:
@@ -64,9 +58,4 @@ stages:
       displayName: Upload HTML pytest report
 
 
-    - task: PublishPipelineArtifact@1
-      inputs:
-        targetPath: 'coverage_html'
-        artifact: 'coverage-report'
-        publishLocation: 'pipeline'
-      displayName: Upload coverage HTML report
+
