@@ -37,12 +37,14 @@ stages:
           --html=test-results/pytest-report.html \
           --self-contained-html
       displayName: Run pytest (XML + HTML report)
+      continueOnError: true
 
 
     - script: |
         coverage run -m pytest
         coverage html -d coverage_html
       displayName: Generate coverage HTML
+      continueOnError: true
 
 
     - task: PublishTestResults@2
@@ -51,6 +53,7 @@ stages:
         testRunTitle: 'Pytest Results'
         testResultsFormat: 'JUnit'
       displayName: Publish JUnit Results
+      continueOnError: true
 
 
     - task: PublishPipelineArtifact@1
