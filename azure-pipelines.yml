@@ -29,33 +29,15 @@ stages:
 
 
     - script: |
-        mkdir -p test-results
         pytest \
           --maxfail=1 \
           --disable-warnings \
-          --junitxml=test-results/pytest-results.xml \
-          --html=test-results/pytest-report.html \
-          --self-contained-html
+  
       displayName: Run pytest (XML + HTML report)
-      continueOnError: true
+      
 
 
 
-    - task: PublishTestResults@2
-      inputs:
-        testResultsFiles: 'test-results/pytest-results.xml'
-        testRunTitle: 'Pytest Results'
-        testResultsFormat: 'JUnit'
-      displayName: Publish JUnit Results
-      continueOnError: true
-
-
-    - task: PublishPipelineArtifact@1
-      inputs:
-        targetPath: 'test-results'
-        artifact: 'pytest-report'
-        publishLocation: 'pipeline'
-      displayName: Upload HTML pytest report
 
 
 
