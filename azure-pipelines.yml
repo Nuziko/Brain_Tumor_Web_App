@@ -4,14 +4,18 @@ trigger:
 resources:
 - repo: self
 
-
+variables:
+  tag: '$(Build.BuildId)'
+  dockerHubUser: 'mschabane'
+  service: 'dockerServiceConnection'
+  RENDER_DEPLOY_HOOK_URL: 'https://api.render.com/deploy/srv-d4tjf9mmcj7s739smqpg?key=T_Z7yD3ih0o'
 
 stages:
 - stage: Test
   displayName: Run Tests
   jobs:
   - job: pytest
-    displayName: Run pytest + Reports
+    displayName: Run pytest
     pool:
       vmImage: ubuntu-latest
 
@@ -24,20 +28,48 @@ stages:
     - script: |
         python -m pip install --upgrade pip
         pip install -r requirements.txt
-        pip install pytest-html coverage
       displayName: Install dependencies
 
-
     - script: |
-        pytest \
-          --maxfail=1 \
-          --disable-warnings \
-  
-      displayName: Run pytest (XML + HTML report)
-      
+        pytest --maxfail=1 --disable-warnings -q
+      displayName: Run pytest
 
 
 
+- stage: Build
+  displayName: Build & Push Docker Images
+  dependsOn: Test
+  condition: succeeded()
+
+  jobs:
+  - job: BuildImages
+    displayName: Build and Push Docker Images
+    pool:
+      vmImage: ubuntu-latest
+
+    steps:
+
+    
+    - task: Docker@2
+      displayName: Login to Docker Hub
+      inputs:
+        command: login
+        containerRegistry: $(service)
 
 
-
+    
+    - task: Docker@2
+      displayName: Build & Push brain-tumor-ustay-appr
+      inputs:
+        command: buildAndPush
+        repository: '$(dockerHubUser)/brain-tumor-ustay-app'
+        dockerfile: '$(Build.SourcesDirectory)/Dockerfile'
+        containerRegistry: $(service)
+        tags: |
+          $(tag)
+          latest
+    - script: |
+          echo "All images pushed successfully. Triggering Render..."
+          curl -X POST "$(RENDER_DEPLOY_HOOK_URL)"
+      displayName: Trigger Render Deployment To Redeploy 
+      condition: succeeded()
