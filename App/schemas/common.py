@@ -6,6 +6,7 @@ from .GeneralSymptomsSchemas import GeneralSymptomsOut
 from .SpecificSymptomsSchemas import SpecificSymptomsOut
 from .RadioImageSchemas import RadioImageOut
 from .UserSchemas import UserBase
+from .RuleSchemas import Rule
 
 
 class NewDoctor(BaseModel):
@@ -33,6 +34,7 @@ class AIPrediction(BaseModel):
 
 
 class CkeckResult(BaseModel):
+    rule_result:Rule
     aipchecks:List[AIPrediction|None]
 
 class AllSymptoms(BaseModel):

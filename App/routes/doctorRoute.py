@@ -8,7 +8,7 @@ from ..services.PatientServices import PatientServices
 from ..schemas.UserSchemas import UserCreate
 from ..schemas.DoctorSchemas import DoctorCreate,DoctorUpdate,DoctorOut
 from ..schemas.common import NewDoctor,Message,CkeckResult
-from ..schemas.RulesSchemas import RuleOut , Rule as RuleSchemas
+from ..schemas.RuleSchemas import RuleOut , Rule as RuleSchemas
 from ..schemas.types import Role
 from ..schemas.PatientSchemas import PatientOut
 from uuid import UUID
@@ -94,7 +94,14 @@ async def check(patient_id:UUID,session:db_dependency,current_user:User=only_doc
     if patient.doctor_id !=doctor.id  :
        raise HTTPException (detail="Not allow to check.",status_code=400)
     lts_info = await patient_services.get_latest_infos(patient_id,session)
+    rule_check=doctor_services.check_with_rule(patient,latest_symptoms=lts_info)
+    if rule_check==0:
+        raise HTTPException(detail='Patient has no symptoms!.',status_code=400)
     
+    if rule_check!=-1:
+        rule = await doctor_services.get_rule(rule_check,session)
+    else :
+        rule =RuleSchemas(rule_id=-1,rule_description='No rule applied!.')
     airesult =doctor_services.check_with_ai(patient,lts_info)
     
     check_result=CkeckResult(aipchecks=airesult)
