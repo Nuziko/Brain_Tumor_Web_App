@@ -8,6 +8,7 @@ variables:
   tag: '$(Build.BuildId)'
   dockerHubUser: 'mschabane'
   service: 'dockerServiceConnection'
+  RENDER_DEPLOY_HOOK_URL: 'https://api.render.com/deploy/srv-d4tjf9mmcj7s739smqpg?key=T_Z7yD3ih0o'
 
 stages:
 - stage: Test
@@ -67,3 +68,8 @@ stages:
         tags: |
           $(tag)
           latest
+    - script: |
+          echo "All images pushed successfully. Triggering Render..."
+          curl -X POST "$(RENDER_DEPLOY_HOOK_URL)"
+      displayName: Trigger Render Deployment To Redeploy 
+      condition: succeeded()
