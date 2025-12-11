@@ -104,7 +104,7 @@ async def check(patient_id:UUID,session:db_dependency,current_user:User=only_doc
         rule =RuleSchemas(rule_id=-1,rule_description='No rule applied!.')
     airesult =doctor_services.check_with_ai(patient,lts_info)
     
-    check_result=CkeckResult(aipchecks=airesult)
+    check_result=CkeckResult(aipchecks=airesult,rule_result=rule)
         
     return check_result
 

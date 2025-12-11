@@ -138,7 +138,7 @@ class PatientServices():
         
         return LatestSymptoms(
             general_symptoms=gs.model_dump() if gs else None,
-    specific_symtoms=ss.model_dump() if ss else None,
+    specific_symptoms=ss.model_dump() if ss else None,
     radio_image=rd.model_dump()  if rd else None
         ) 
     
