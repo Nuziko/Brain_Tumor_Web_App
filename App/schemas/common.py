@@ -21,7 +21,7 @@ class NewPatient(BaseModel):
 class LatestSymptoms(BaseModel):
     
     general_symptoms:GeneralSymptomsOut |None
-    specific_symtoms:SpecificSymptomsOut |None
+    specific_symptoms:SpecificSymptomsOut |None
     radio_image:RadioImageOut |None
     
 class AIPrediction(BaseModel):

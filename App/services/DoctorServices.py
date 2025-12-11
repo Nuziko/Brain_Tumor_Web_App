@@ -66,13 +66,13 @@ class DoctorServices:
     
     def check_with_rule(self, patient: Patient, latest_symptoms: LatestSymptoms):
         if latest_symptoms.general_symptoms is None and \
-        latest_symptoms.specific_symtoms is None and \
+        latest_symptoms.specific_symptoms is None and \
         latest_symptoms.radio_image is None:
             
             return 0
         rd = latest_symptoms.radio_image
         gs = latest_symptoms.general_symptoms
-        ss = latest_symptoms.specific_symtoms
+        ss = latest_symptoms.specific_symptoms
 
         # RULE 1
         if patient.age > 62 and patient.antecedents > 0 and gs and gs.seizures == 2 and gs.drowsiness == 1 and rd and rd.type >= 2:
@@ -112,34 +112,32 @@ class DoctorServices:
     def check_with_ai(self,patient: Patient, latest_symptoms: LatestSymptoms):
         
         input_data = {'age': patient.age, 'gender': patient.gender, 'antecedents': patient.antecedents}
-        if latest_symptoms.general_symptoms:
-            input_data.update(GeneralSymptomsBase(**latest_symptoms.general_symptoms.model_dump()))
-        if latest_symptoms.specific_symtoms:
-            input_data.update(SpecificSymptomsBase(**latest_symptoms.specific_symtoms.model_dump()))
-
-        
         
         ai_result = []
 
         
         try:
-            ml_pred = requests.post('https://brain-tumor-server-prediction.onrender.com/predict/ml', json=input_data)
-            if ml_pred.status_code == 200:
-                ai_result.append( ml_pred.json())
+            if  latest_symptoms.general_symptoms  and   latest_symptoms.specific_symptoms:
+                input_data.update(GeneralSymptomsBase(**latest_symptoms.general_symptoms.model_dump()))
+                input_data.update(SpecificSymptomsBase(**latest_symptoms.specific_symptoms.model_dump()))
+                
+                ml_pred = requests.post('https://brain-tumor-server-prediction.onrender.com/predict/ml', json=input_data)
+                if ml_pred.status_code == 200:
+                    ai_result.append( ml_pred.json())
 
         except Exception as e:
             pass
         
         try:   
-            
-            resp = requests.get(latest_symptoms.radio_image.image)
-            if resp.status_code == 200:
-                
-                files = {'image': ('image.jpg', resp.content, resp.headers.get('Content-Type', 'image/jpeg'))}
-                
-                cnn_pred = requests.post('https://brain-tumor-server-prediction.onrender.com/predict/cnn', files=files)
-                if cnn_pred.status_code == 200:
-                    ai_result.append( cnn_pred.json())
+            if latest_symptoms.radio_image:
+                resp = requests.get(latest_symptoms.radio_image.image)
+                if resp.status_code == 200:
+                    
+                    files = {'image': ('image.jpg', resp.content, resp.headers.get('Content-Type', 'image/jpeg'))}
+                    
+                    cnn_pred = requests.post('https://brain-tumor-server-prediction.onrender.com/predict/cnn', files=files)
+                    if cnn_pred.status_code == 200:
+                        ai_result.append( cnn_pred.json())
                     
                 
             

@@ -115,6 +115,8 @@ function fill_info() {
 		"GET",
 		undefined,
 		(data) => {
+			console.log(data);
+
 			fill_table_general_symptoms(data.general_symptoms);
 			fill_table_specific_symptoms(data.specific_symptoms);
 			fill_table_radio_image(data.radio_image);

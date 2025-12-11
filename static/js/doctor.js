@@ -30,27 +30,14 @@ tabLinks.forEach((link) => {
 		if (tabId === "patients-tab") {
 			patients_table.innerHTML = ``;
 			fill_table_patients();
-		}
-		else if (tabId === "rules-tab") {
+		} else if (tabId === "rules-tab") {
 			fill_table_rules();
-		}
-		 else if (tabId === "profile-tab") {
+		} else if (tabId === "profile-tab") {
 			fill_user_info();
 		}
 	});
 });
 
-function openModal(id) {
-	document.getElementById(id).style.display = "flex";
-}
-function closeModal(id) {
-	const modal = document.getElementById(id);
-	modal.children.item(0).classList.add("fade-out");
-	setTimeout(() => {
-		modal.style.display = "none";
-		modal.children.item(0).classList.remove("fade-out");
-	}, 400);
-}
 fill_table_patients();
 
 function add_patient_to_table(patient) {
@@ -84,6 +71,8 @@ async function open_detail(id) {
 }
 
 async function fill_table_patients() {
+	patients_table.innerHTML = ``;
+
 	await _call(
 		"/doctor/get-patients",
 		"GET",
@@ -100,10 +89,13 @@ function add_rule_to_table(rule) {
 	tr.innerHTML = `<td>${rule.rule_id} </td>
 	<td>${rule.rule_description}</td>`;
 	rules_table.appendChild(tr);
-
 }
 
 async function fill_table_rules() {
+	// Clear the table before filling it
+	rules_table.innerHTML = ``;
+	// Fetch rules from the server and add them to the table
+
 	await _call(
 		"/doctor/rules",
 		"GET",
@@ -114,7 +106,6 @@ async function fill_table_rules() {
 		() => {}
 	);
 }
-
 
 async function fill_user_info() {
 	await _call(

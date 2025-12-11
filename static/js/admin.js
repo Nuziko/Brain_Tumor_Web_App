@@ -54,7 +54,6 @@ async function fill_dashboard() {
 		"GET",
 		undefined,
 		(data) => {
-			console.log(data);
 			document.getElementById("total-users").innerHTML = data.data.total_users;
 			document.getElementById("total-patients").innerHTML =
 				data.data.total_patients;
@@ -176,7 +175,6 @@ async function associate() {
 		"POST",
 		undefined,
 		(data) => {
-			console.log(data);
 			showNotification("Patient is assciated!", true);
 			btn.disabled = false;
 			text.style.display = "inline";
@@ -274,7 +272,6 @@ async function fill_user_info() {
 		"GET",
 		undefined,
 		(data) => {
-			console.log(data);
 			document.getElementById("user-phone").innerHTML = data.phone_number;
 			document.getElementById("user-role").innerHTML = data.role;
 		},
@@ -372,7 +369,7 @@ async function submitDoctor() {
 		(data) => {
 			showNotification("Doctor created successfully!", true);
 			add_doctor_to_table(data);
-			console.log(data);
+
 			btn.disabled = false;
 			text.style.display = "inline";
 			spinner.style.display = "none";
@@ -573,7 +570,10 @@ async function delete_(role, id) {
 		"DELETE",
 		undefined,
 		(data) => {
-			console.log(data);
+			showNotification(
+				`${role.charAt(0).toUpperCase() + role.slice(1)} deleted successfully!`,
+				true
+			);
 			document.getElementById(id).remove();
 			closeDeleteModal();
 			btn.disabled = false;
@@ -595,9 +595,9 @@ function openDeleteModal(message, id, type) {
 	document.getElementById("confirm-delete-btn").onclick = () => {
 		delete_(type, id);
 	};
-	document.getElementById("delete-confirm-modal").style.display = "flex";
+	openModal("delete-confirm-modal");
 }
 
 function closeDeleteModal() {
-	document.getElementById("delete-confirm-modal").style.display = "none";
+	closeModal("delete-confirm-modal");
 }
