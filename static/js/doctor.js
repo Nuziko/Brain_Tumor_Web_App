@@ -17,6 +17,7 @@ getRole();
 const tabLinks = document.querySelectorAll(".tab-link");
 const tabContents = document.querySelectorAll(".tab-content");
 const patients_table = document.getElementById("patients-table");
+const rules_table = document.getElementById("rules-table");
 
 tabLinks.forEach((link) => {
 	link.addEventListener("click", (e) => {
@@ -29,7 +30,11 @@ tabLinks.forEach((link) => {
 		if (tabId === "patients-tab") {
 			patients_table.innerHTML = ``;
 			fill_table_patients();
-		} else if (tabId === "profile-tab") {
+		}
+		else if (tabId === "rules-tab") {
+			fill_table_rules();
+		}
+		 else if (tabId === "profile-tab") {
 			fill_user_info();
 		}
 	});
@@ -89,6 +94,27 @@ async function fill_table_patients() {
 		() => {}
 	);
 }
+function add_rule_to_table(rule) {
+	const tr = document.createElement("tr");
+	tr.id = rule.id;
+	tr.innerHTML = `<td>${rule.rule_id} </td>
+	<td>${rule.rule_description}</td>`;
+	rules_table.appendChild(tr);
+
+}
+
+async function fill_table_rules() {
+	await _call(
+		"/doctor/rules",
+		"GET",
+		undefined,
+		(data) => {
+			data.forEach((element) => add_rule_to_table(element));
+		},
+		() => {}
+	);
+}
+
 
 async function fill_user_info() {
 	await _call(
