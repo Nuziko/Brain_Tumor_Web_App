@@ -45,7 +45,7 @@ class DoctorServices:
         doctor = (await session.exec(statement)).first()
         return doctor
 
-   async def get_rule(self,rule_id:int,session:AsyncSession):
+    async def get_rule(self,rule_id:int,session:AsyncSession):
         statement = select(Rule).where(Rule.rule_id == rule_id)
         rule = (await session.exec(statement)).first()
         return rule 
