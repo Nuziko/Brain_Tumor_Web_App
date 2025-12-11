@@ -8,7 +8,7 @@ from ..schemas.common import LatestSymptoms
 from ..schemas.PatientSchemas import PatientUpdateStatus
 from ..models.PatientModel import Patient
 from ..schemas.types import Binary,Seizures,FinalStateEnum,Four_Classes
-from ..schemas.RulesSchemas import Rule as RuleSchamas
+from ..schemas.RuleSchemas import Rule as RuleSchamas
 from ..schemas.GeneralSymptomsSchemas import GeneralSymptomsBase
 from ..schemas.SpecificSymptomsSchemas import SpecificSymptomsBase
 import requests
@@ -45,7 +45,7 @@ class DoctorServices:
         doctor = (await session.exec(statement)).first()
         return doctor
 
-     async def get_rule(self,rule_id:int,session:AsyncSession):
+    async def get_rule(self,rule_id:int,session:AsyncSession):
         statement = select(Rule).where(Rule.rule_id == rule_id)
         rule = (await session.exec(statement)).first()
         return rule 
