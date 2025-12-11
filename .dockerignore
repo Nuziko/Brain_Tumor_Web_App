@@ -1,0 +1,9 @@
+__pycache__/
+.venv
+.pytest_cache
+.vscode
+*.md
+.env
+.order
+.gitignore
+azure-pipelines.yml
