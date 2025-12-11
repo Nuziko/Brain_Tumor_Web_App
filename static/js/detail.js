@@ -710,3 +710,43 @@ result_div.innerHTML += `</div>
             <button class="btn-delete" onclick="closeModal('check-patient-modal')">Close</button>
         </div>`;
 }
+
+async function update_patient_state() {
+	const tumor_status = document.getElementById("ss-Tumor-status").value;
+	const hospitalisation = document.getElementById("ss-Hostpitalisation").value;
+	const final_state = document.getElementById("ss-FinalState").value;
+	const btn = document.getElementById("update-state");
+	const text = document.getElementById("update-state-submit-text");
+	const spinner = document.getElementById("update-state-submit-spinner");
+
+	btn.disabled = true;
+	text.style.display = "none";
+	spinner.style.display = "inline-block";
+
+	await _call(
+		`/patient/${id}/update-state`,
+		"PUT",
+		{
+			tumor_status: tumor_status !== "" ? parseInt(tumor_status) : null,
+			hospitalisation:
+				hospitalisation !== "" ? parseInt(hospitalisation) : null,
+			final_state: final_state !== "" ? final_state : null,
+		},
+		(data) => {
+			showNotification("Patient state is updated!", true);
+			fill_table_patient(data);
+			btn.disabled = false;
+			text.style.display = "inline";
+			spinner.style.display = "none";
+			closeModal("check-patient-modal");
+		},
+		() => {
+			btn.disabled = false;
+			text.style.display = "inline";
+			spinner.style.display = "none";
+		}
+	);
+}
+
+
+
