@@ -588,6 +588,7 @@ async function update_radio_image_symtoms() {
 	);
 }
 
+
 async function check() {
 	document.querySelectorAll("button").forEach((btn) => (btn.disabled = true));
 	document.getElementById("loader").style.display = "flex";
@@ -597,14 +598,12 @@ async function check() {
 		undefined,
 		(data) => {
 			showNotification("Patient is checked!", true);
-			if (data.result) {
-				fill_table_patient(data.result);
-			}
-			rule.innerHTML = `
-		${data.rule_id ? `<span>Rule : ${data.rule_id}</span>` : ""}
-			<span>${data.rule_description}</span>
-			`;
-			rule.style.display = "flex";
+			display_results(data);
+			openModal('check-patient-modal')
+
+			
+		
+			
 			document
 				.querySelectorAll("button")
 				.forEach((btn) => (btn.disabled = false));
@@ -618,15 +617,96 @@ async function check() {
 		}
 	);
 }
-function previewRdImage(event) {
-	const file = event.target.files[0];
-	const preview = document.getElementById("rd-image-preview");
 
-	if (file) {
-		preview.src = URL.createObjectURL(file);
-		preview.style.display = "block";
-	} else {
-		preview.style.display = "none";
-		preview.src = "";
-	}
+function previewRdImage(event) {
+    const file = event.target.files[0];
+    const preview = document.getElementById("rd-image-preview");
+
+    if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+    } else {
+        preview.style.display = "none";
+        preview.src = "";
+    }
+}
+
+
+function display_results(check_result) {
+	const result_div = document.getElementById("result");
+	result_div.innerHTML = `
+		<span class="close-modal" onclick="closeModal('check-patient-modal')">&times;</span>
+		<h1 class='title'>Patient Tumor Check Result</h1>
+		<div class="rule-card">
+        <h2>Rule Triggered</h2>
+		${
+			check_result.rule_result.rule_id > 0 ?  `<p class="rule-id">Rule ID: ${check_result.rule_result.rule_id}</p>` : ''
+
+
+		}
+        <p class="rule-text">
+			${check_result.rule_result.rule_description}
+        </p>
+    </div>
+	`;
+	if (check_result.aipchecks.length > 0) {
+	
+	result_div.innerHTML += `<h2 class="section-title">AI Model Evaluations</h2>`;
+	const wrapper_div = document.createElement("div");
+	wrapper_div.className = "models-wrapper";
+	check_result.aipchecks.forEach((ai_check) => {
+		const ai_check_div = document.createElement("div");
+		ai_check_div.className = "model-card";
+		ai_check_div.innerHTML = `
+			
+            <h3>${ai_check.model_name}</h3>
+            <p><strong>Accuracy:</strong> ${ai_check.accuracy} </p>
+            <p><strong>Prediction:</strong> <span class="${ai_check.prediction}">${ai_check.prediction}</span></p>
+
+            <details class="params">
+                <summary>Show Parameters</summary>
+                <pre>${JSON.stringify(ai_check.params)
+                 
+}</pre>
+            </details>
+        
+		`;
+		wrapper_div.appendChild(ai_check_div);
+	});
+	result_div.appendChild(wrapper_div);
+}
+result_div.innerHTML += `</div>
+        <div class='update_state'>
+            <h1 class="title">Update Patient State</h1>
+        <label for="ss-Tumor-status" style='margin-top:5px'>Tumor Status</label>
+            <select id="ss-Tumor-status">
+                <option value="">Select Tumor status</option>
+                <option value="0">0</option>
+                <option value="1">1</option>
+                
+            </select>
+
+            <label for="ss-Hostpitalisation">Hostpitalisation</label>
+            <select id="ss-Hostpitalisation">
+                <option value="">Select Hostpitalisation</option>
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+            </select>
+
+            <label for="ss-FinalState">Final State</label>
+            <select id="ss-FinalState">
+                <option value="">Select Final State</option>
+                <option value="T">T</option>
+                <option value="D">D</option>
+                <option value="R">R</option>
+                <option value="N">N</option>
+            </select></div>
+        <div style='display:flex;justify-content:flex-end;gap:10px;margin-top:15px;'>
+            <button class="btn-add" id='update-state' onclick="update_patient_state()">
+			<span id="update-state-submit-text" >Apply</span>
+                    <span id="update-state-submit-spinner" class="spinner" style="display:none;"></span></button>
+            <button class="btn-delete" onclick="closeModal('check-patient-modal')">Close</button>
+        </div>`;
 }
